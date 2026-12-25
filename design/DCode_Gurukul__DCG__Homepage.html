@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DCode Gurukul (DCG) — Technology Education</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --font-heading: 'Space Grotesk', system-ui, sans-serif;
+        --font-body: 'Sora', system-ui, sans-serif;
+
+        --text-12: 12px;
+        --text-14: 14px;
+        --text-16: 16px;
+        --text-18: 18px;
+        --text-24: 24px;
+        --text-32: 32px;
+        --text-40: 40px;
+        --text-48: 48px;
+        --text-64: 64px;
+        --text-80: 80px;
+
+        --text-hero: clamp(40px, 6vw, 80px);
+        --text-section: clamp(32px, 4.2vw, 48px);
+
+        --space-4: 4px;
+        --space-8: 8px;
+        --space-12: 12px;
+        --space-16: 16px;
+        --space-24: 24px;
+        --space-32: 32px;
+        --space-48: 48px;
+        --space-64: 64px;
+        --space-96: 96px;
+
+        --radius-none: 0px;
+        --radius-circle: 50%;
+
+        --motion-fast: 150ms;
+        --motion-base: 300ms;
+        --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+        --surface-base: #000000;
+        --surface-raised: #072122;
+        --text-primary: #ffffff;
+        --text-muted: #b8c7c7;
+        --text-disabled: #8a9a9a;
+        --accent: #00c97d;
+        --accent-teal: #008673;
+        --accent-pink: #cc3366;
+        --error: #ff7a9c;
+
+        --border-subtle: rgba(184, 199, 199, 0.22);
+        --surface-overlay: rgba(0, 0, 0, 0.88);
+        --container-max: 1280px;
+        --target-min: 44px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        border-radius: var(--radius-none);
+      }
+
+      html {
+        background-color: var(--surface-base);
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: var(--text-16);
+        line-height: 1.6;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--surface-base);
+        color: var(--text-primary);
+        overflow-x: hidden;
+      }
+
+      h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+      h1, h2, h3, h4 {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+      }
+      a { color: inherit; text-decoration: none; }
+      button, input { font: inherit; color: inherit; }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Scroll reveal */
+      [data-reveal] {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+        transition:
+          opacity var(--motion-base) var(--ease-standard),
+          transform var(--motion-base) var(--ease-standard);
+      }
+      [data-reveal='visible'] {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+      .grid-3 > [data-reveal]:nth-child(2),
+      .grid-2 > [data-reveal]:nth-child(2) { transition-delay: 80ms; }
+      .grid-3 > [data-reveal]:nth-child(3),
+      .grid-2 > [data-reveal]:nth-child(3) { transition-delay: 160ms; }
+      .grid-2 > [data-reveal]:nth-child(4) { transition-delay: 240ms; }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        [data-reveal] { opacity: 1; transform: none; transition-delay: 0ms !important; }
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: var(--space-8);
+        z-index: 1000;
+        background: var(--accent-teal);
+        color: var(--text-primary);
+        padding: var(--space-12) var(--space-16);
+        font-size: var(--text-14);
+        font-weight: 600;
+        border: 2px solid var(--accent);
+      }
+      .skip-link:focus { left: var(--space-8); }
+
+      .container {
+        width: 100%;
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding-inline: var(--space-16);
+      }
+      @media (min-width: 768px) { .container { padding-inline: var(--space-32); } }
+      @media (min-width: 1024px) { .container { padding-inline: var(--space-48); } }
+
+      .section {
+        position: relative;
+        padding-block: var(--space-64);
+        border-top: 1px solid var(--border-subtle);
+      }
+      @media (min-width: 1024px) { .section { padding-block: var(--space-96); } }
+
+      .section-header {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+        margin-bottom: var(--space-48);
+        max-width: 760px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-8);
+        font-size: var(--text-12);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+      }
+
+      .section-title { font-size: var(--text-section); }
+      .section-lead { font-size: var(--text-18); color: var(--text-muted); }
+      .meta-text { font-size: var(--text-12); color: var(--text-muted); letter-spacing: 0.04em; }
+
+      .placeholder-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-8);
+        padding: var(--space-4) var(--space-8);
+        border: 1px solid var(--border-subtle);
+        background: var(--surface-base);
+        font-size: var(--text-12);
+        color: var(--text-muted);
+        width: fit-content;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: var(--radius-circle);
+        background: var(--accent);
+        flex-shrink: 0;
+        animation: pulse-dot 2.4s var(--ease-standard) infinite;
+      }
+
+      @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+
+      .btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-8);
+        min-height: var(--target-min);
+        padding: var(--space-12) var(--space-24);
+        font-size: var(--text-14);
+        font-weight: 600;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition:
+          background-color var(--motion-fast) var(--ease-standard),
+          border-color var(--motion-fast) var(--ease-standard),
+          color var(--motion-fast) var(--ease-standard),
+          transform var(--motion-fast) var(--ease-standard);
+      }
+
+      .btn-primary {
+        background-color: var(--accent-teal);
+        color: var(--text-primary);
+        border-color: var(--accent-teal);
+      }
+      .btn-primary:hover:not(:disabled) {
+        background-color: var(--surface-raised);
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+      .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+
+      .btn-secondary {
+        background-color: var(--surface-base);
+        color: var(--text-primary);
+        border-color: var(--border-subtle);
+      }
+      .btn-secondary:hover:not(:disabled) {
+        background-color: var(--surface-raised);
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+
+      .btn-ghost {
+        background-color: transparent;
+        color: var(--text-primary);
+        padding-inline: var(--space-12);
+      }
+      .btn-ghost:hover:not(:disabled) {
+        color: var(--accent);
+        border-color: var(--border-subtle);
+      }
+
+      .btn:disabled {
+        background-color: var(--surface-raised);
+        color: var(--text-disabled);
+        border-color: var(--border-subtle);
+        cursor: not-allowed;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: var(--target-min);
+        min-height: var(--target-min);
+        padding: var(--space-8);
+        background: var(--surface-raised);
+        color: var(--text-primary);
+        border: 1px solid var(--border-subtle);
+        cursor: pointer;
+        transition: border-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+      }
+      .icon-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+      .icon-btn:disabled { color: var(--text-disabled); cursor: not-allowed; }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: rgba(0, 0, 0, 0.9);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .scroll-progress {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 2px;
+        background: var(--accent);
+        transform-origin: left;
+        transform: scaleX(0);
+        pointer-events: none;
+      }
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-16);
+        min-height: 72px;
+      }
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-12);
+        min-height: var(--target-min);
+        font-family: var(--font-heading);
+        font-size: var(--text-18);
+        font-weight: 700;
+      }
+      .brand-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        background: var(--accent-teal);
+        border: 1px solid var(--accent);
+        font-size: var(--text-14);
+      }
+      .desktop-nav, .header-actions { display: none; align-items: center; gap: var(--space-8); }
+      .nav-link {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--target-min);
+        padding-inline: var(--space-12);
+        font-size: var(--text-14);
+        color: var(--text-muted);
+        transition: color var(--motion-fast) var(--ease-standard);
+      }
+      .nav-link::after {
+        content: '';
+        position: absolute;
+        left: var(--space-12);
+        right: var(--space-12);
+        bottom: 8px;
+        height: 1px;
+        background: var(--accent);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform var(--motion-fast) var(--ease-standard);
+      }
+      .nav-link:hover { color: var(--text-primary); }
+      .nav-link:hover::after { transform: scaleX(1); }
+      @media (min-width: 1024px) {
+        .desktop-nav, .header-actions { display: flex; }
+        .mobile-menu-toggle { display: none; }
+      }
+
+      .mobile-drawer {
+        border-top: 1px solid var(--border-subtle);
+        background: var(--surface-base);
+        padding-block: var(--space-24);
+      }
+      .mobile-drawer[hidden] { display: none; }
+      .mobile-drawer-nav { display: flex; flex-direction: column; gap: var(--space-8); }
+      .mobile-drawer-actions {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        margin-top: var(--space-24);
+        padding-top: var(--space-24);
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      /* Hero with restrained ambient architectural depth */
+      .hero-section {
+        border-top: none;
+        padding-block: var(--space-48) var(--space-64);
+        background:
+          radial-gradient(60% 55% at 78% 42%, rgba(7, 33, 34, 0.72) 0%, rgba(0, 0, 0, 0) 70%),
+          var(--surface-base);
+      }
+      @media (min-width: 1024px) { .hero-section { padding-block: var(--space-64) var(--space-96); } }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-48);
+        align-items: center;
+      }
+      @media (min-width: 1024px) {
+        .hero-grid { grid-template-columns: 1.12fr 0.88fr; gap: var(--space-64); }
+      }
+      .hero-content { display: flex; flex-direction: column; gap: var(--space-24); }
+      .hero-title { font-size: var(--text-hero); line-height: 1.03; }
+      .hero-accent { color: var(--accent-pink); }
+      .hero-lead { font-size: var(--text-18); color: var(--text-muted); max-width: 58ch; }
+      .hero-ctas { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+
+      .founder-card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        padding: var(--space-24);
+        background: var(--surface-raised);
+        border: 1px solid var(--border-subtle);
+        border-left: 3px solid var(--accent);
+        transition: border-color var(--motion-base) var(--ease-standard);
+      }
+      .founder-card:hover { border-color: var(--accent); }
+      @media (min-width: 640px) {
+        .founder-card { flex-direction: row; align-items: flex-start; gap: var(--space-16); }
+      }
+
+      .avatar-circle {
+        width: 56px;
+        height: 56px;
+        border-radius: var(--radius-circle);
+        background: var(--surface-base);
+        border: 1px solid var(--accent);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-heading);
+        font-size: var(--text-18);
+        font-weight: 700;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .hero-visual-frame {
+        position: relative;
+        background: var(--surface-raised);
+        border: 1px solid var(--border-subtle);
+        aspect-ratio: 4 / 3;
+        width: 100%;
+        overflow: hidden;
+        transition: border-color var(--motion-base) var(--ease-standard);
+      }
+      .hero-visual-frame:hover { border-color: var(--accent); }
+      .hero-visual-caption {
+        position: absolute;
+        left: var(--space-12);
+        bottom: var(--space-12);
+        background: var(--surface-overlay);
+        border: 1px solid var(--border-subtle);
+        padding: var(--space-4) var(--space-8);
+        font-size: var(--text-12);
+        color: var(--text-muted);
+      }
+      .hero-visual-hud {
+        position: absolute;
+        right: var(--space-12);
+        top: var(--space-12);
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-8);
+        background: var(--surface-overlay);
+        border: 1px solid var(--border-subtle);
+        padding: var(--space-4) var(--space-8);
+        font-size: var(--text-12);
+        color: var(--accent);
+      }
+
+      .grid-3 { display: grid; grid-template-columns: 1fr; gap: var(--space-24); }
+      @media (min-width: 768px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+      .grid-2 { display: grid; grid-template-columns: 1fr; gap: var(--space-24); }
+      @media (min-width: 768px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+        padding: var(--space-24);
+        background: var(--surface-raised);
+        border: 1px solid var(--border-subtle);
+        overflow: hidden;
+        transition:
+          border-color var(--motion-base) var(--ease-standard),
+          transform var(--motion-base) var(--ease-standard);
+      }
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--accent);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform var(--motion-base) var(--ease-standard);
+        z-index: 2;
+      }
+      .card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          320px circle at var(--mx, 50%) var(--my, 50%),
+          rgba(0, 201, 125, 0.11),
+          transparent 65%
+        );
+        opacity: 0;
+        transition: opacity var(--motion-base) var(--ease-standard);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .card > * {
+        position: relative;
+        z-index: 1;
+      }
+      .card:hover {
+        border-color: var(--accent);
+        transform: translate3d(0, -3px, 0);
+      }
+      .card:hover::before {
+        transform: scaleX(1);
+      }
+      .card:hover::after {
+        opacity: 1;
+      }
+
+      .student-photo-placeholder {
+        width: 64px;
+        height: 64px;
+        border-radius: var(--radius-circle);
+        border: 1px solid var(--accent);
+        background: var(--surface-base);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-heading);
+        font-size: var(--text-18);
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .story-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-8);
+        min-height: var(--target-min);
+        padding: var(--space-12) var(--space-16);
+        background: var(--surface-base);
+        border: 1px solid var(--border-subtle);
+        font-size: var(--text-14);
+        font-weight: 600;
+        margin-top: auto;
+        cursor: pointer;
+        transition: border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+      }
+      .story-link:hover { border-color: var(--accent); color: var(--accent); }
+
+      .course-thumb {
+        aspect-ratio: 16 / 9;
+        background:
+          linear-gradient(135deg, rgba(0, 134, 115, 0.16) 0%, rgba(0, 0, 0, 0.85) 100%),
+          var(--surface-base);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-8);
+        padding: var(--space-16);
+      }
+
+      .audience-index {
+        font-family: var(--font-heading);
+        font-size: var(--text-32);
+        color: var(--accent-pink);
+        line-height: 1;
+      }
+
+      .comparison-panel--should { border-top: 3px solid var(--accent); }
+      .comparison-panel--shouldnt { border-top: 3px solid var(--accent-pink); }
+      .comparison-list {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+      }
+      .comparison-item {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-12);
+        color: var(--text-muted);
+      }
+
+      .slider-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-16);
+        margin-bottom: var(--space-24);
+        flex-wrap: wrap;
+      }
+      .slider-track {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(220px, 280px);
+        gap: var(--space-16);
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: var(--space-12);
+      }
+      .company-slide {
+        scroll-snap-align: start;
+        padding: var(--space-24);
+        background: var(--surface-raised);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        min-height: 112px;
+        justify-content: center;
+        transition: border-color var(--motion-fast) var(--ease-standard);
+      }
+      .company-slide:hover { border-color: var(--accent); }
+      .company-disclaimer {
+        margin-top: var(--space-16);
+        padding: var(--space-12) var(--space-16);
+        border-left: 2px solid var(--accent);
+        background: var(--surface-raised);
+        font-size: var(--text-14);
+        color: var(--text-muted);
+      }
+
+      .faq-list { display: flex; flex-direction: column; gap: var(--space-12); max-width: 880px; }
+      .faq-item {
+        background: var(--surface-raised);
+        border: 1px solid var(--border-subtle);
+        transition: border-color var(--motion-fast) var(--ease-standard);
+      }
+      .faq-item:hover { border-color: var(--accent); }
+      .faq-trigger {
+        width: 100%;
+        min-height: var(--target-min);
+        padding: var(--space-16) var(--space-24);
+        background: transparent;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-16);
+        text-align: left;
+        font-family: var(--font-heading);
+        font-size: var(--text-18);
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .faq-trigger:hover { color: var(--accent); }
+      .faq-panel { padding: 0 var(--space-24) var(--space-24); color: var(--text-muted); }
+
+      .site-footer { border-top: 1px solid var(--border-subtle); padding-block: var(--space-64) var(--space-48); }
+      .footer-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-32); }
+      @media (min-width: 768px) { .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; } }
+      .footer-links { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+      .footer-link { display: inline-flex; align-items: center; min-height: var(--target-min); color: var(--text-muted); font-size: var(--text-14); }
+      .footer-link:hover { color: var(--accent); }
+      .footer-bottom {
+        margin-top: var(--space-48);
+        padding-top: var(--space-24);
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: var(--space-16);
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: var(--surface-overlay);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--space-16);
+      }
+      .modal-backdrop[hidden] { display: none; }
+      .modal-dialog {
+        width: 100%;
+        max-width: 480px;
+        background: var(--surface-raised);
+        border: 1px solid var(--accent);
+        padding: var(--space-24);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-24);
+      }
+      .field { display: flex; flex-direction: column; gap: var(--space-8); }
+      .field-label { font-size: var(--text-14); font-weight: 500; }
+      .field-input {
+        width: 100%;
+        min-height: var(--target-min);
+        padding: var(--space-12) var(--space-16);
+        background: var(--surface-base);
+        color: var(--text-primary);
+        border: 1px solid var(--border-subtle);
+      }
+      .field-input[aria-invalid='true'] { border-color: var(--error); }
+      .field-error { display: flex; align-items: center; gap: var(--space-8); font-size: var(--text-14); color: var(--error); }
+      .preview-banner {
+        padding: var(--space-12) var(--space-16);
+        background: var(--surface-base);
+        border: 1px solid var(--accent);
+        font-size: var(--text-14);
+        color: var(--text-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- 1. Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand-mark" aria-label="DCode Gurukul Home">
+          <span class="brand-badge" aria-hidden="true">DCG</span>
+          <span>DCode Gurukul</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Primary navigation">
+          <a href="#testimonials" class="nav-link">Testimonials</a>
+          <a href="#courses" class="nav-link">Free Courses</a>
+          <a href="#audience" class="nav-link">Who It’s For</a>
+          <a href="#projects" class="nav-link">Projects</a>
+          <a href="#faq" class="nav-link">FAQ</a>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-ghost" data-open-modal="signin">Sign In</button>
+          <button type="button" class="btn btn-primary" data-open-modal="callback">Request Callback</button>
+        </div>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="icon-btn mobile-menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Open navigation menu"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="mobile-nav-drawer" class="mobile-drawer" hidden>
+        <div class="container">
+          <nav class="mobile-drawer-nav" aria-label="Mobile navigation">
+            <a href="#testimonials" class="nav-link">Testimonials</a>
+            <a href="#courses" class="nav-link">Free Courses</a>
+            <a href="#audience" class="nav-link">Who It’s For</a>
+            <a href="#projects" class="nav-link">Projects</a>
+            <a href="#faq" class="nav-link">FAQ</a>
+          </nav>
+          <div class="mobile-drawer-actions">
+            <button type="button" class="btn btn-secondary" data-open-modal="signin">Sign In</button>
+            <button type="button" class="btn btn-primary" data-open-modal="callback">Request Callback</button>
+          </div>
+        </div>
+      </div>
+      <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+    </header>
+
+    <main id="main-content">
+      <!-- 2. Hero -->
+      <section class="section hero-section" aria-labelledby="hero-heading">
+        <div class="container">
+          <div class="hero-grid">
+            <div class="hero-content">
+              <span class="eyebrow">
+                <span class="status-dot" aria-hidden="true"></span>
+                DCode Gurukul (DCG)
+              </span>
+              <h1 id="hero-heading" class="hero-title">
+                Rewire how you think about <span class="hero-accent">engineering.</span>
+              </h1>
+              <p class="hero-lead">
+                Most learners stall not from a lack of syntax, but from mental friction, shallow tutorials, and fear of ambiguity. DCG builds deliberate problem-solving habits before you ever touch a framework.
+              </p>
+
+              <div class="hero-ctas">
+                <button type="button" class="btn btn-primary" data-open-modal="callback">Request Callback</button>
+                <a href="#courses" class="btn btn-secondary">Explore Free Courses</a>
+              </div>
+
+              <aside class="founder-card" aria-label="Founder introduction">
+                <div class="avatar-circle" aria-hidden="true">FN</div>
+                <div style="display: flex; flex-direction: column; gap: var(--space-8);">
+                  <span class="placeholder-tag">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    Founder Introduction Placeholder
+                  </span>
+                  <p>[Placeholder: Replace with the founder’s real introduction explaining why DCode Gurukul focuses on engineering psychology and structured thinking.]</p>
+                  <p class="meta-text">[Placeholder: Founder Name] — [Placeholder: Founder Title &amp; Background]</p>
+                </div>
+              </aside>
+            </div>
+
+            <div id="hero-parallax">
+              <figure class="hero-visual-frame" aria-label="DCode Gurukul architectural 3D model">
+                <!-- Static SVG fallback always present first -->
+                <svg id="hero-static-svg" viewBox="0 0 800 600" width="800" height="600" fill="none" style="width:100%;height:100%;display:block;" aria-hidden="true">
+                  <rect width="800" height="600" fill="#072122" />
+                  <g stroke="#b8c7c7" stroke-opacity="0.14" stroke-width="1">
+                    <path d="M0 150H800M0 300H800M0 450H800" />
+                    <path d="M200 0V600M400 0V600M600 0V600" />
+                  </g>
+                  <polygon points="400,90 590,200 590,400 400,510 210,400 210,200" stroke="#00c97d" stroke-width="2" fill="#000000" fill-opacity="0.45" />
+                  <polygon points="400,150 530,225 530,375 400,450 270,375 270,225" stroke="#008673" stroke-width="2" />
+                  <polygon points="400,90 530,375 270,375" stroke="#cc3366" stroke-width="1.5" />
+                  <circle cx="400" cy="300" r="6" fill="#00c97d" />
+                </svg>
+                <!-- Live animated 3D wireframe canvas -->
+                <canvas id="hero-3d-canvas" style="position:absolute;inset:0;width:100%;height:100%;display:none;" aria-hidden="true"></canvas>
+                <div class="hero-visual-hud" aria-hidden="true">
+                  <span class="status-dot"></span>
+                  <span id="hero-3d-status">3D MODEL</span>
+                </div>
+                <figcaption class="hero-visual-caption" id="hero-visual-caption">Interactive 3D structural model (move cursor to tilt)</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Testimonials -->
+      <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="eyebrow">03 — Student Stories</span>
+            <h2 id="testimonials-heading" class="section-title">Testimonials</h2>
+            <p class="section-lead">[Placeholder: Verified student portraits and reflections. Clicking any story opens its dedicated page in a new tab.]</p>
+          </div>
+
+          <div class="grid-3">
+            <article class="card" data-reveal>
+              <div style="display:flex;align-items:center;gap:var(--space-16);">
+                <div class="student-photo-placeholder" aria-hidden="true">S1</div>
+                <div>
+                  <h3 style="font-size:var(--text-18);">[Placeholder: Student 01]</h3>
+                  <p class="meta-text">[Placeholder: Cohort / Track]</p>
+                </div>
+              </div>
+              <p>[Placeholder: Short quote summarizing how this student’s problem-solving mindset shifted.]</p>
+              <a href="../../#/stories/student-story-01" target="_blank" rel="noopener noreferrer" class="story-link">
+                <span>Open full story</span><span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="card" data-reveal>
+              <div style="display:flex;align-items:center;gap:var(--space-16);">
+                <div class="student-photo-placeholder" aria-hidden="true">S2</div>
+                <div>
+                  <h3 style="font-size:var(--text-18);">[Placeholder: Student 02]</h3>
+                  <p class="meta-text">[Placeholder: Cohort / Track]</p>
+                </div>
+              </div>
+              <p>[Placeholder: Short quote about moving from tutorial dependency to independent building.]</p>
+              <a href="../../#/stories/student-story-02" target="_blank" rel="noopener noreferrer" class="story-link">
+                <span>Open full story</span><span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="card" data-reveal>
+              <div style="display:flex;align-items:center;gap:var(--space-16);">
+                <div class="student-photo-placeholder" aria-hidden="true">S3</div>
+                <div>
+                  <h3 style="font-size:var(--text-18);">[Placeholder: Student 03]</h3>
+                  <p class="meta-text">[Placeholder: Cohort / Track]</p>
+                </div>
+              </div>
+              <p>[Placeholder: Short quote about clarity under interview or production pressure.]</p>
+              <a href="../../#/stories/student-story-03" target="_blank" rel="noopener noreferrer" class="story-link">
+                <span>Open full story</span><span aria-hidden="true">↗</span>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. YouTube Free Courses -->
+      <section id="courses" class="section" aria-labelledby="courses-heading">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="eyebrow">04 — Open Curriculum</span>
+            <h2 id="courses-heading" class="section-title">YouTube Free Courses</h2>
+            <p class="section-lead">[Placeholder: Public YouTube playlists so you can evaluate our teaching clarity before committing.]</p>
+          </div>
+
+          <div class="grid-3">
+            <article class="card" data-reveal>
+              <div class="course-thumb"><span style="font-size:24px;color:var(--accent);" aria-hidden="true">▶</span><span class="meta-text">[Placeholder: X hrs • YouTube]</span></div>
+              <h3 style="font-size:var(--text-24);">[Placeholder: Free Course 01 — Mental Models]</h3>
+              <p style="color:var(--text-muted);font-size:var(--text-14);">[Placeholder: Concise description of the free YouTube playlist and foundational concepts.]</p>
+              <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="story-link">
+                <span>Watch on YouTube (Placeholder)</span><span aria-hidden="true">↗</span>
+              </a>
+            </article>
+            <article class="card" data-reveal>
+              <div class="course-thumb"><span style="font-size:24px;color:var(--accent);" aria-hidden="true">▶</span><span class="meta-text">[Placeholder: X hrs • YouTube]</span></div>
+              <h3 style="font-size:var(--text-24);">[Placeholder: Free Course 02 — Systems &amp; Debugging]</h3>
+              <p style="color:var(--text-muted);font-size:var(--text-14);">[Placeholder: Concise description covering debugging from first principles.]</p>
+              <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="story-link">
+                <span>Watch on YouTube (Placeholder)</span><span aria-hidden="true">↗</span>
+              </a>
+            </article>
+            <article class="card" data-reveal>
+              <div class="course-thumb"><span style="font-size:24px;color:var(--accent);" aria-hidden="true">▶</span><span class="meta-text">[Placeholder: X hrs • YouTube]</span></div>
+              <h3 style="font-size:var(--text-24);">[Placeholder: Free Course 03 — Architecture Basics]</h3>
+              <p style="color:var(--text-muted);font-size:var(--text-14);">[Placeholder: Concise description on structuring real-world applications.]</p>
+              <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="story-link">
+                <span>Watch on YouTube (Placeholder)</span><span aria-hidden="true">↗</span>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Who is DCG for? -->
+      <section id="audience" class="section" aria-labelledby="audience-heading">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="eyebrow">05 — Fit &amp; Readiness</span>
+            <h2 id="audience-heading" class="section-title">Who is DCG for?</h2>
+          </div>
+          <div class="grid-3">
+            <article class="card" data-reveal>
+              <span class="audience-index" aria-hidden="true">01</span>
+              <h3 style="font-size:var(--text-24);">Learners stuck in tutorial loops</h3>
+              <p style="color:var(--text-muted);">You can follow a video step by step, yet freeze when staring at a blank editor without instructions.</p>
+            </article>
+            <article class="card" data-reveal>
+              <span class="audience-index" aria-hidden="true">02</span>
+              <h3 style="font-size:var(--text-24);">Self-taught builders seeking depth</h3>
+              <p style="color:var(--text-muted);">You ship small things already, but want disciplined engineering judgment and fewer guesswork fixes.</p>
+            </article>
+            <article class="card" data-reveal>
+              <span class="audience-index" aria-hidden="true">03</span>
+              <h3 style="font-size:var(--text-24);">Career switchers who value rigor</h3>
+              <p style="color:var(--text-muted);">You prefer honest effort and clear thinking over shortcuts, hype, or memorized interview scripts.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Projects that helped our students (second & final parallax section) -->
+      <section id="projects" class="section" aria-labelledby="projects-heading">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="eyebrow">06 — Applied Craft</span>
+            <h2 id="projects-heading" class="section-title">Projects that helped our students</h2>
+          </div>
+          <div id="projects-parallax" class="grid-2">
+            <article class="card" data-reveal>
+              <span class="placeholder-tag">[Placeholder: Core Technologies]</span>
+              <h3 style="font-size:var(--text-24);">[Placeholder: Project 01 — Diagnostic Tool]</h3>
+              <p style="color:var(--text-muted);">[Placeholder: Real problem solved from scratch without boilerplate.]</p>
+            </article>
+            <article class="card" data-reveal>
+              <span class="placeholder-tag">[Placeholder: Core Technologies]</span>
+              <h3 style="font-size:var(--text-24);">[Placeholder: Project 02 — Concurrent Pipeline]</h3>
+              <p style="color:var(--text-muted);">[Placeholder: Project focused on reliability, bottlenecks, and trade-offs.]</p>
+            </article>
+            <article class="card" data-reveal>
+              <span class="placeholder-tag">[Placeholder: Core Technologies]</span>
+              <h3 style="font-size:var(--text-24);">[Placeholder: Project 03 — Accessible Interface]</h3>
+              <p style="color:var(--text-muted);">[Placeholder: UI project built for keyboard, screen-reader, and mobile parity.]</p>
+            </article>
+            <article class="card" data-reveal>
+              <span class="placeholder-tag">[Placeholder: Core Technologies]</span>
+              <h3 style="font-size:var(--text-24);">[Placeholder: Project 04 — Capstone System]</h3>
+              <p style="color:var(--text-muted);">[Placeholder: End-to-end project reviewed line by line for resilience.]</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Why you should and shouldn't join DCG -->
+      <section id="fit-comparison" class="section" aria-labelledby="comparison-heading">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="eyebrow">07 — Honest Filter</span>
+            <h2 id="comparison-heading" class="section-title">Why you should and shouldn’t join DCG</h2>
+          </div>
+          <div class="grid-2">
+            <article class="card comparison-panel--should" data-reveal>
+              <h3 style="font-size:var(--text-24);">Why you should join</h3>
+              <ul class="comparison-list">
+                <li class="comparison-item"><span style="color:var(--accent);">✓</span><span>You want to understand why a solution works, not just copy a snippet.</span></li>
+                <li class="comparison-item"><span style="color:var(--accent);">✓</span><span>You are willing to wrestle with hard problems before checking hints.</span></li>
+                <li class="comparison-item"><span style="color:var(--accent);">✓</span><span>You value direct, constructive critique on your code and reasoning.</span></li>
+              </ul>
+            </article>
+            <article class="card comparison-panel--shouldnt" data-reveal>
+              <h3 style="font-size:var(--text-24);">Why you shouldn’t join</h3>
+              <ul class="comparison-list">
+                <li class="comparison-item"><span style="color:var(--error);">✕</span><span>You are looking for a guaranteed job offer or placement shortcut.</span></li>
+                <li class="comparison-item"><span style="color:var(--error);">✕</span><span>You want passive video lectures without writing and defending your own code.</span></li>
+                <li class="comparison-item"><span style="color:var(--error);">✕</span><span>You prefer memorizing frameworks over learning underlying principles.</span></li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Companies Slider -->
+      <section id="companies" class="section" aria-labelledby="companies-heading">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="eyebrow">08 — Industry Context</span>
+            <h2 id="companies-heading" class="section-title">Companies Slider</h2>
+          </div>
+
+          <div class="slider-controls">
+            <span id="slider-status" class="meta-text" aria-live="polite">Slide 1 of 4</span>
+            <div style="display:flex;gap:var(--space-8);">
+              <button type="button" id="slider-prev" class="icon-btn" aria-label="Previous company">←</button>
+              <button type="button" id="slider-next" class="icon-btn" aria-label="Next company">→</button>
+            </div>
+          </div>
+
+          <div id="companies-track" class="slider-track" role="region" aria-roledescription="carousel" aria-label="Companies list" tabindex="0">
+            <article class="company-slide"><span class="placeholder-tag">Placeholder</span><h3>[Placeholder: Company A]</h3></article>
+            <article class="company-slide"><span class="placeholder-tag">Placeholder</span><h3>[Placeholder: Company B]</h3></article>
+            <article class="company-slide"><span class="placeholder-tag">Placeholder</span><h3>[Placeholder: Company C]</h3></article>
+            <article class="company-slide"><span class="placeholder-tag">Placeholder</span><h3>[Placeholder: Company D]</h3></article>
+          </div>
+
+          <p class="company-disclaimer">
+            <strong>Disclosure:</strong> Listing any company here does not imply job placement, hiring partnerships, or guaranteed referrals.
+          </p>
+        </div>
+      </section>
+
+      <!-- 9. How we differ from others -->
+      <section id="difference" class="section" aria-labelledby="differ-heading">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="eyebrow">09 — Philosophy</span>
+            <h2 id="differ-heading" class="section-title">How we differ from others</h2>
+          </div>
+          <div class="grid-2">
+            <article class="card" data-reveal>
+              <h3 style="font-size:var(--text-24);">Learning Psychology</h3>
+              <p style="color:var(--text-muted);font-size:var(--text-14);"><strong>Typical:</strong> Syntax speed-runs and quick wins.</p>
+              <p><strong style="color:var(--accent);">DCG:</strong> Addresses cognitive overload and structured decomposition first.</p>
+            </article>
+            <article class="card" data-reveal>
+              <h3 style="font-size:var(--text-24);">Project Ownership</h3>
+              <p style="color:var(--text-muted);font-size:var(--text-14);"><strong>Typical:</strong> Clone-along templates.</p>
+              <p><strong style="color:var(--accent);">DCG:</strong> Open-ended specs requiring real architectural trade-offs.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. Google Reviews -->
+      <section id="reviews" class="section" aria-labelledby="reviews-heading">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="eyebrow">10 — External Feedback</span>
+            <h2 id="reviews-heading" class="section-title">Google Reviews</h2>
+          </div>
+          <div class="card" style="margin-bottom:var(--space-24);" data-reveal>
+            <span class="placeholder-tag"><span class="status-dot" aria-hidden="true"></span>Placeholder Rating</span>
+            <p style="font-size:var(--text-24);font-family:var(--font-heading);">[Placeholder: Rating &amp; review count pending verified Google Business link]</p>
+          </div>
+          <div class="grid-3">
+            <article class="card" data-reveal><p class="meta-text">[Placeholder: Rating pending]</p><p>[Placeholder: Replace with authentic Google Review 01.]</p></article>
+            <article class="card" data-reveal><p class="meta-text">[Placeholder: Rating pending]</p><p>[Placeholder: Replace with authentic Google Review 02.]</p></article>
+            <article class="card" data-reveal><p class="meta-text">[Placeholder: Rating pending]</p><p>[Placeholder: Replace with authentic Google Review 03.]</p></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. FAQ -->
+      <section id="faq" class="section" aria-labelledby="faq-heading">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="eyebrow">11 — Questions</span>
+            <h2 id="faq-heading" class="section-title">FAQ</h2>
+          </div>
+          <div class="faq-list">
+            <div class="faq-item">
+              <h3>
+                <button type="button" class="faq-trigger" aria-expanded="true" aria-controls="faq-1-panel">
+                  <span>Does DCode Gurukul guarantee placements or job offers?</span>
+                  <span aria-hidden="true">▾</span>
+                </button>
+              </h3>
+              <div id="faq-1-panel" class="faq-panel">
+                <p>No. We focus strictly on building real engineering capability and problem-solving clarity.</p>
+              </div>
+            </div>
+            <div class="faq-item">
+              <h3>
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-2-panel">
+                  <span>Are the YouTube courses really free?</span>
+                  <span aria-hidden="true">▾</span>
+                </button>
+              </h3>
+              <div id="faq-2-panel" class="faq-panel" hidden>
+                <p>Yes. Our free YouTube courses are open to everyone so you can evaluate our teaching style first.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 12. Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div style="display:flex;flex-direction:column;gap:var(--space-16);">
+            <a href="#top" class="brand-mark"><span class="brand-badge" aria-hidden="true">DCG</span><span>DCode Gurukul</span></a>
+            <p style="color:var(--text-muted);font-size:var(--text-14);max-width:40ch;">Psychology-driven technology education built around clear thinking, honest feedback, and deliberate craft.</p>
+          </div>
+          <div>
+            <h2 style="font-size:var(--text-14);text-transform:uppercase;margin-bottom:var(--space-12);">Sections</h2>
+            <ul class="footer-links">
+              <li><a href="#testimonials" class="footer-link">Testimonials</a></li>
+              <li><a href="#courses" class="footer-link">YouTube Free Courses</a></li>
+              <li><a href="#projects" class="footer-link">Student Projects</a></li>
+              <li><a href="#faq" class="footer-link">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2 style="font-size:var(--text-14);text-transform:uppercase;margin-bottom:var(--space-12);">Actions (Preview)</h2>
+            <ul class="footer-links">
+              <li><button type="button" class="btn btn-ghost" style="padding-inline:0;" data-open-modal="signin">Sign In</button></li>
+              <li><button type="button" class="btn btn-ghost" style="padding-inline:0;" data-open-modal="callback">Request Callback</button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p class="meta-text">© 2026 DCode Gurukul (DCG). All placeholder items are marked pending verified data.</p>
+          <p class="meta-text">WCAG 2.2 AA • Square geometry • Dark UI</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Preview Modal -->
+    <div id="preview-modal" class="modal-backdrop" hidden>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-16);">
+          <div>
+            <span class="eyebrow">Preview Form</span>
+            <h2 id="modal-title" style="font-size:var(--text-24);margin-top:var(--space-4);">Sign In to DCG</h2>
+          </div>
+          <button type="button" id="modal-close" class="icon-btn" aria-label="Close dialog">✕</button>
+        </div>
+        <p class="preview-banner">Preview mode — no backend is connected yet. Submitting validates locally and will not transmit data.</p>
+        <form id="preview-form" style="display:flex;flex-direction:column;gap:var(--space-16);" novalidate>
+          <div class="field">
+            <label class="field-label" for="modal-email">Email address</label>
+            <input id="modal-email" type="email" class="field-input" placeholder="name@example.com" />
+            <p id="modal-email-err" class="field-error" role="alert" hidden>Error: Enter a valid email address.</p>
+          </div>
+          <p id="modal-status" class="preview-banner" role="status" hidden></p>
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-12);">
+            <button type="submit" class="btn btn-primary" id="modal-submit">Preview Submit</button>
+            <button type="button" class="btn btn-secondary" disabled>Live Submit (Unavailable)</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Scroll reveal (disabled under prefers-reduced-motion)
+      const revealEls = document.querySelectorAll('[data-reveal]');
+      if (reducedMotion || !('IntersectionObserver' in window)) {
+        revealEls.forEach((el) => el.setAttribute('data-reveal', 'visible'));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.setAttribute('data-reveal', 'visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+        revealEls.forEach((el) => io.observe(el));
+      }
+
+      // Scroll progress hairline & subtle parallax on Hero & Projects only
+      const progressEl = document.getElementById('scroll-progress');
+      if (!reducedMotion) {
+        const heroEl = document.getElementById('hero-parallax');
+        const projEl = document.getElementById('projects-parallax');
+        let ticking = false;
+        const updateScroll = () => {
+          ticking = false;
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+          if (progressEl) progressEl.style.transform = `scaleX(${ratio})`;
+          const vh = window.innerHeight || 1;
+          [
+            { el: heroEl, max: 18 },
+            { el: projEl, max: 16 },
+          ].forEach(({ el, max }) => {
+            if (!el) return;
+            const r = el.getBoundingClientRect();
+            const progress = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh));
+            el.style.transform = `translate3d(0, ${Math.round(progress * max)}px, 0)`;
+          });
+        };
+        window.addEventListener('scroll', () => {
+          if (!ticking) { ticking = true; requestAnimationFrame(updateScroll); }
+        }, { passive: true });
+        updateScroll();
+
+        // Interactive cursor spotlight on cards
+        document.querySelectorAll('.card').forEach((card) => {
+          card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+          });
+        });
+      }
+
+      // Animated 3D wireframe polyhedron on Hero canvas (lazy-activated, static SVG fallback under reduced-motion)
+      const canvas = document.getElementById('hero-3d-canvas');
+      const staticSvg = document.getElementById('hero-static-svg');
+      const captionEl = document.getElementById('hero-visual-caption');
+      const statusHud = document.getElementById('hero-3d-status');
+
+      if (!reducedMotion && canvas && canvas.getContext) {
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          staticSvg.style.display = 'none';
+          canvas.style.display = 'block';
+          if (statusHud) statusHud.textContent = 'LIVE 3D';
+
+          const phi = (1 + Math.sqrt(5)) / 2;
+          const rawVerts = [
+            [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+            [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+            [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1],
+          ].map(([x, y, z]) => {
+            const len = Math.hypot(x, y, z);
+            return [x / len, y / len, z / len];
+          });
+
+          const edges = [];
+          for (let i = 0; i < rawVerts.length; i++) {
+            for (let j = i + 1; j < rawVerts.length; j++) {
+              const d = Math.hypot(
+                rawVerts[i][0] - rawVerts[j][0],
+                rawVerts[i][1] - rawVerts[j][1],
+                rawVerts[i][2] - rawVerts[j][2]
+              );
+              if (d < 1.15) edges.push([i, j]);
+            }
+          }
+
+          const innerVerts = [
+            [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1],
+          ];
+          const innerEdges = [
+            [0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]
+          ];
+
+          let rx = 0.4, ry = 0.2, targetRx = 0, targetRy = 0;
+          canvas.addEventListener('pointermove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            targetRy = ((e.clientX - rect.left) / rect.width - 0.5) * 0.9;
+            targetRx = ((e.clientY - rect.top) / rect.height - 0.5) * 0.9;
+          });
+
+          const render3D = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = canvas.clientWidth || 480;
+            const h = canvas.clientHeight || 360;
+            if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+              canvas.width = w * dpr;
+              canvas.height = h * dpr;
+            }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.fillStyle = '#072122';
+            ctx.fillRect(0, 0, w, h);
+
+            // Subtle architectural grid
+            ctx.strokeStyle = 'rgba(184, 199, 199, 0.1)';
+            ctx.lineWidth = 1;
+            for (let gx = w * 0.25; gx < w; gx += w * 0.25) {
+              ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+            }
+            for (let gy = h * 0.25; gy < h; gy += h * 0.25) {
+              ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+            }
+
+            ry += 0.005 + (targetRy - ry) * 0.02;
+            rx += 0.002 + (targetRx - rx) * 0.02;
+
+            const project = ([x, y, z], scale) => {
+              const cosY = Math.cos(ry), sinY = Math.sin(ry);
+              const cosX = Math.cos(rx), sinX = Math.sin(rx);
+              const x1 = x * cosY - z * sinY;
+              const z1 = x * sinY + z * cosY;
+              const y2 = y * cosX - z1 * sinX;
+              const z2 = y * sinX + z1 * cosX;
+              const fov = 3.2 / (3.2 - z2);
+              return [w / 2 + x1 * scale * fov, h / 2 + y2 * scale * fov, z2];
+            };
+
+            const scale = Math.min(w, h) * 0.34;
+            const projOuter = rawVerts.map((v) => project(v, scale));
+            ctx.strokeStyle = '#00c97d';
+            ctx.lineWidth = 1.6;
+            edges.forEach(([a, b]) => {
+              ctx.beginPath();
+              ctx.moveTo(projOuter[a][0], projOuter[a][1]);
+              ctx.lineTo(projOuter[b][0], projOuter[b][1]);
+              ctx.stroke();
+            });
+
+            const projInner = innerVerts.map((v) => project(v, scale * 0.56));
+            ctx.strokeStyle = '#cc3366';
+            ctx.lineWidth = 1.4;
+            innerEdges.forEach(([a, b]) => {
+              ctx.beginPath();
+              ctx.moveTo(projInner[a][0], projInner[a][1]);
+              ctx.lineTo(projInner[b][0], projInner[b][1]);
+              ctx.stroke();
+            });
+
+            projOuter.forEach(([px, py]) => {
+              ctx.fillStyle = '#00c97d';
+              ctx.beginPath();
+              ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+              ctx.fill();
+            });
+
+            requestAnimationFrame(render3D);
+          };
+          requestAnimationFrame(render3D);
+        }
+      } else if (reducedMotion && captionEl) {
+        captionEl.textContent = 'Static structural model (reduced motion active)';
+      }
+
+      // Mobile menu
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const drawer = document.getElementById('mobile-nav-drawer');
+      menuBtn?.addEventListener('click', () => {
+        const open = menuBtn.getAttribute('aria-expanded') === 'true';
+        menuBtn.setAttribute('aria-expanded', String(!open));
+        if (drawer) drawer.hidden = open;
+      });
+
+      // FAQ accordion
+      document.querySelectorAll('.faq-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          const panel = document.getElementById(btn.getAttribute('aria-controls') || '');
+          btn.setAttribute('aria-expanded', String(!expanded));
+          if (panel) panel.hidden = expanded;
+        });
+      });
+
+      // Companies slider
+      const track = document.getElementById('companies-track');
+      const prevBtn = document.getElementById('slider-prev');
+      const nextBtn = document.getElementById('slider-next');
+      const statusEl = document.getElementById('slider-status');
+      let slideIdx = 0;
+      const totalSlides = track ? track.children.length : 0;
+      function goSlide(n) {
+        slideIdx = Math.max(0, Math.min(totalSlides - 1, n));
+        if (statusEl) statusEl.textContent = `Slide ${slideIdx + 1} of ${totalSlides}`;
+        track?.children[slideIdx]?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
+      }
+      prevBtn?.addEventListener('click', () => goSlide(slideIdx - 1));
+      nextBtn?.addEventListener('click', () => goSlide(slideIdx + 1));
+      track?.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); goSlide(slideIdx + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); goSlide(slideIdx - 1); }
+      });
+
+      // Modal
+      const modal = document.getElementById('preview-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalClose = document.getElementById('modal-close');
+      const modalForm = document.getElementById('preview-form');
+      const emailInput = document.getElementById('modal-email');
+      const emailErr = document.getElementById('modal-email-err');
+      const modalStatus = document.getElementById('modal-status');
+
+      document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-open-modal');
+          if (modalTitle) modalTitle.textContent = mode === 'callback' ? 'Request a Callback' : 'Sign In to DCG';
+          if (emailErr) emailErr.hidden = true;
+          if (modalStatus) modalStatus.hidden = true;
+          emailInput?.removeAttribute('aria-invalid');
+          if (modal) modal.hidden = false;
+          modalClose?.focus();
+        });
+      });
+
+      modalClose?.addEventListener('click', () => { if (modal) modal.hidden = true; });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal && !modal.hidden) modal.hidden = true;
+      });
+
+      modalForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = emailInput?.value.trim() || '';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+          emailInput?.setAttribute('aria-invalid', 'true');
+          if (emailErr) emailErr.hidden = false;
+          if (modalStatus) modalStatus.hidden = true;
+          return;
+        }
+        emailInput?.removeAttribute('aria-invalid');
+        if (emailErr) emailErr.hidden = true;
+        if (modalStatus) {
+          modalStatus.textContent = 'Preview only: local validation passed. Nothing was sent because no backend is connected yet.';
+          modalStatus.hidden = false;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "DCode Gurukul (DCG)",
+  "description": "Psychology-driven technology education built around clear thinking, honest feedback, and deliberate engineering craft.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
